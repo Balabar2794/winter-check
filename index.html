@@ -1,0 +1,23 @@
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><meta name=robots content=noindex><meta name=referrer content=no-referrer><title>Проверка видео</title>
+<style>body{margin:0 auto;max-width:30em;min-height:100vh;background:radial-gradient(ellipse at top,#531a35,#11091a 75%);color:#ffefdd;font:16px/1.6 system-ui;padding:6vh 6vw}h1{font:36px Georgia;color:#ffdaa3}video,button{width:100%;border-radius:14px}button{background:#812040;color:white;border:1px solid #e6bc89;padding:14px;font:inherit}p{min-height:2em}small{color:#e3cadd}</style>
+<h1>Проверка видео</h1><video controls playsinline preload=none src="./sample.mp4"></video><p id=play>Включи ролик и перемотай ближе к концу.</p><button>Проверить соединение</button><p id=info role=status></p><small>Результаты остаются на экране этого устройства.</small>
+<script>
+const video=document.querySelector('video'),out=document.querySelector('#info'),msg=document.querySelector('#play'),btn=document.querySelector('button')
+let started=false,seek=false
+function show(){msg.textContent='Видео '+(started?'играет или воспроизведено':'ещё не запущено')+' · Перемотка '+(seek?'проверена':'ожидается')}
+video.onplaying=()=>{started=true;show()}
+video.onseeked=()=>{if(video.currentTime>2)seek=true;show()}
+video.onerror=()=>msg.textContent='Не удалось открыть ролик'
+btn.onclick=async()=>{
+ btn.disabled=true
+ const start=performance.now(),control=new AbortController(),timer=setTimeout(()=>control.abort(),20000)
+ out.textContent='Проверяем загрузку…'
+ try{
+ const r=await fetch('./sample.mp4',{cache:'no-store',headers:{Range:'bytes=32768-98303'},signal:control.signal})
+ const n=(await r.arrayBuffer()).byteLength
+ const ok=r.status===206&&n===65536&&r.headers.get('content-range')==='bytes 32768-98303/795706'
+ out.textContent=location.protocol.slice(0,-1).toUpperCase()+' · '+r.status+' · '+(ok?'Range работает':'Range не подтверждён')+' · '+Math.round(performance.now()-start)+' мс'
+ }catch{out.textContent='Не удалось загрузить фрагмент. Повтори через другую сеть.'}
+ finally{clearTimeout(timer);btn.disabled=false}
+}
+</script></html>

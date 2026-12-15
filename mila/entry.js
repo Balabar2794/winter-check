@@ -22,7 +22,7 @@ async function enterGift(){
   }finally{clearTimeout(timer)}
   form.reset()
   if(!answer.key){
-   notice.textContent=answer.wait?'Повтори через '+Math.ceil(answer.wait/60)+' мин.':answer.invalid?'Проверь шесть цифр.':'Замок пока закрыт.'
+   notice.textContent=answer.wait?'Повтори через '+Math.ceil(answer.wait/60)+' мин.':answer.invalid?'Проверь обе даты и их порядок.':'Замок пока закрыт.'
    return
   }
   const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(answer.key),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])

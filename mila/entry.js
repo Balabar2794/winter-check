@@ -14,7 +14,12 @@ async function enterGift(){
  notice.textContent='Открываем подарок…'
  try{
   if(!navigator.serviceWorker||!crypto.subtle)throw Error()
-  const answer=await callGate(AbortSignal.timeout(22000),{pin:form.elements.pin.value})
+  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),22000)
+  let answer
+  try{answer=await callGate(abort.signal,{pin:form.elements.pin.value})}catch{
+   notice.textContent='Сервер входа не отвечает. Проверь подключение или попробуй другую сеть.'
+   return
+  }finally{clearTimeout(timer)}
   form.reset()
   if(!answer.key){
    notice.textContent=answer.wait?'Повтори через '+Math.ceil(answer.wait/60)+' мин.':answer.invalid?'Проверь шесть цифр.':'Замок пока закрыт.'

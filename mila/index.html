@@ -26,12 +26,13 @@
 <h2 tabindex="-1">С Новым 2027 годом, Мила!</h2>
 <div class="divider" aria-hidden="true">✧</div>
 <form action="./" method="post">
-<label>Введи свой код<input name="pin" disabled type="password" inputmode="numeric" autocomplete="off" maxlength="6" minlength="6" pattern="[0-9]{6}" required placeholder="• • • • • •" aria-describedby="notice"></label>
+<label>Введи свой код<input name="pin" disabled type="password" inputmode="numeric" autocomplete="off" maxlength="12" minlength="12" pattern="[0-9]{12}" title="Введи 12 цифр подряд" required placeholder="ДДММГГДДММГГ" aria-describedby="hint notice"></label>
+<details id="hint" style="color:#ffe0b6;font-size:15px;line-height:1.55;margin:0 auto 18px;max-width:34ch"><summary style="cursor:pointer;padding:7px">✧ Нужна подсказка?</summary>Сначала твой день рождения, потом день, когда мы познакомились. Обе даты в формате ДДММГГ, подряд, без точек и пробелов.</details>
 <button>Открыть свой подарок</button>
 </form>
 </section>
 <div role="status" id="notice"></div>
 <noscript>Для открытия подарка включи JavaScript в браузере.</noscript>
 </main>
-<script src="./entry.js?v=86"></script><script src="./time.js?v=86"></script>
+<script src="./entry.js?v=87"></script><script src="./time.js?v=86"></script>
 </body></html>

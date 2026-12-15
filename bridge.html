@@ -1,0 +1,36 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Winter Check · Проверка связи</title>
+<style>*{box-sizing:border-box}body{margin:auto;max-width:560px;padding:24px 18px;color:#fff3e1;background:linear-gradient(150deg,#301631,#100f1d 70%) fixed;font:17px/1.5 system-ui}h1{font:36px Georgia}small,a{color:#efce99}textarea,input,button{display:block;width:100%;background:#171222;color:white;padding:13px;border:1px solid #957589;border-radius:12px;font:16px system-ui;margin:10px 0}textarea{height:150px;font:14px monospace}button{background:#70274a;font-weight:bold}output{white-space:pre-wrap}button:disabled{opacity:.6}</style>
+<small>❄　WINTER CHECK</small><h1>Проверка связи</h1>
+<p>1. Скопируй тестовый скрипт. Он возвращает только время и отметку проверки.</p>
+<textarea readonly id="source">function doGet() {
+  return ContentService.createTextOutput(JSON.stringify({now: Date.now(), probe: true})).setMimeType(ContentService.MimeType.JSON)
+}
+function doPost() { return doGet() }</textarea>
+<button id="copy">Скопировать скрипт</button>
+<p>2. <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener noreferrer">Создай проект Google Apps Script</a>. На телефоне при необходимости включи «Версия для ПК» в меню браузера. Замени весь текст в Code.gs и сохрани.</p>
+<p>3. Выбери «Начать развертывание» → «Новое развертывание» → ⚙ → «Веб-приложение». Запуск от твоего имени, доступ «Все» (Anyone). Нажми «Развернуть» и скопируй URL веб-приложения.</p>
+<label for="url">4. Вставь тестовую ссылку с окончанием /exec</label>
+<input id="url" autocomplete="off" type="url" placeholder="https://script.google.com/macros/s/…/exec">
+<button id="check">Проверить связь</button><output id="result" aria-live="polite"></output>
+<p><small>Нужен только адрес тестового скрипта. Запросы идут прямо в Google. Пароли и персональные данные вводить не нужно.</small></p>
+<script>
+const el=id=>document.getElementById(id)
+el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('source').value);el('copy').textContent='Скопировано ✓'}catch{el('source').select();el('copy').textContent='Скопируй выделенный текст вручную'}}
+el('check').onclick=async()=>{
+const url=el('url').value.trim(),out=el('result')
+if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)){out.textContent='Проверь адрес веб-приложения Google. Нужна ссылка /exec без параметров.';return}
+el('check').disabled=true;out.textContent=''
+try{
+for(const method of ['GET','POST']){
+out.textContent+=method+'… '
+const start=performance.now()
+const r=await fetch(url,{method,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(30000),body:method==='POST'?new URLSearchParams({test:'connection'}):undefined})
+const data=await r.json()
+if(!r.ok||!Number.isFinite(data.now)||data.probe!==true)throw Error()
+out.textContent+='✓ '+((performance.now()-start)/1000).toFixed(1)+' с\n'
+}
+out.textContent+='Связь работает ✓'
+}catch{out.textContent+='Нет ответа тестового скрипта. Проверь доступ «Все» и адрес /exec.'}
+finally{el('check').disabled=false}
+}
+</script></html>

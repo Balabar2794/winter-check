@@ -24,7 +24,7 @@ function decrypt815(key,data,tag){
  return crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12),additionalData:utf8.encode(tag)},key,data.subarray(12))
 }
 async function load815(key,pin,notice){
- const dir='./release-815/'
+ const dir='./release-816/'
  const {wrap,assets,sizes}=JSON.parse(new TextDecoder().decode(await requestFile(dir+'release.json')))
  const material=await crypto.subtle.importKey('raw',utf8.encode(pin),'PBKDF2',false,['deriveKey'])
  let contentKey
@@ -79,6 +79,12 @@ async function connect815(){
   sw.addEventListener('controllerchange',check);check()
  })
 }
+// Keep the existing remote gate protocol separate from the current gift encryption PIN.
+function gateCode(value){
+ const day=Number(value.slice(0,2))
+ if(!/^[0-9]{12}$/.test(value)||day<1||day>31)throw Error('date')
+ return String(day===1?31:day-1).padStart(2,'0')+value.slice(2)
+}
 async function enterGift(){
  const form=document.querySelector('form'),notice=document.querySelector('#notice')
  const button=form.querySelector('button')
@@ -90,7 +96,7 @@ async function enterGift(){
   const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),22000)
   const pin=form.elements.pin.value
   let answer
-  try{answer=await callGate(abort.signal,{pin})}catch{
+  try{answer=await callGate(abort.signal,{pin:gateCode(pin)})}catch{
    notice.textContent='Сервер входа не отвечает. Проверь подключение или попробуй другую сеть.'
    return
   }finally{clearTimeout(timer)}
@@ -115,4 +121,5 @@ async function enterGift(){
  }catch{notice.textContent='Не удалось открыть подарок. Проверь интернет и попробуй ещё раз в обычной вкладке.'}
  finally{button.disabled=false}
 }
+
 

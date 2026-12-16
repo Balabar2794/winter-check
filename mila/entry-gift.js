@@ -130,7 +130,7 @@ async function enterGift(){
   document.open()
   navigator.serviceWorker.addEventListener('message',respond)
   document.addEventListener('submit',e=>{if(e.target.getAttribute('action')==='/logout'){e.preventDefault();location.replace('./gift.html')}})
-  document.write(html);document.close()
+  document.write(html.replaceAll('Моя музыка','Музыка, которую я посвятил тебе'));document.close()
  }catch{notice.textContent='Не удалось открыть подарок. Проверь интернет и попробуй ещё раз в обычной вкладке.'}
  finally{button.disabled=false}
 }

@@ -1,3 +1,19 @@
+async function getSummer(html,pin){
+ const index=html.indexOf("function juneDay()")
+ const chunks=await Promise.all([0,1,2,3].map(i=>requestFile('./release-816/july-'+i,[3000000,3000000,3000000,17176][i])))
+ const b=new Uint8Array(await new Blob(chunks).arrayBuffer())
+ const c=crypto.subtle
+ const k=await c.importKey('raw',new TextEncoder().encode(pin+html.slice(index,index+500)),'PBKDF2',false,['deriveKey'])
+ const s=await c.deriveKey({name:'PBKDF2',iterations:600000,hash:'SHA-256',salt:b.slice(0,16)},k,{name:'AES-GCM',length:256},false,['decrypt'])
+ return JSON.parse(new TextDecoder().decode(await c.decrypt({name:'AES-GCM',iv:b.slice(16,28)},s,b.slice(28))))
+}
+function summerUrls(data){return Object.fromEntries(Object.entries(data).map(([k,b])=>[k,URL.createObjectURL(new Blob([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],{type:k.endsWith('mp4')?'video/mp4':'image/jpeg'}))]))}
+function applySummer(html,[files,edits]){
+ window.milaSummer=summerUrls(files)
+ for(const [a,b] of edits)html=html.replace(a,()=>b)
+ return html
+}
+
 const gate='https://script.google.com/macros/s/AKfycbzmy7hd94oNu6ghAyyohvMrO3GX3gTs_BvATAq4L54GyHRjeRm9zxNkeW4P0YzDoxPHpQ/exec'
 let directPIN=false,gateKnown=false
 async function callGate(signal,params){
@@ -122,6 +138,7 @@ async function enterGift(){
   const buf=await requestFile('./data/catalog')
   const files=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12),additionalData:new TextEncoder().encode('catalog-0')},key,buf.slice(12))))
   const [html]=await Promise.all([load815(key,pin,notice),connect815()])
+  let summer=null;try{summer=await getSummer(html,pin)}catch{console.warn("Ошибка загрузки истории")}
   const until=performance.now()+86400000
   const respond=e=>{if(e.data==='request-key'&&e.source===navigator.serviceWorker.controller)e.ports[0].postMessage(performance.now()<until?{key,files}:null)}
   document.body.classList.add('leaving')
@@ -130,7 +147,7 @@ async function enterGift(){
   document.open()
   navigator.serviceWorker.addEventListener('message',respond)
   document.addEventListener('submit',e=>{if(e.target.getAttribute('action')==='/logout'){e.preventDefault();location.replace('./gift.html')}})
-  document.write(html.replaceAll('Моя музыка','Музыка, которую я посвятил тебе'));document.close()
+  document.write((summer?applySummer(html,summer):html).replaceAll('Моя музыка','Музыка, которую я посвятил тебе'));document.close()
  }catch{notice.textContent='Не удалось открыть подарок. Проверь интернет и попробуй ещё раз в обычной вкладке.'}
  finally{button.disabled=false}
 }

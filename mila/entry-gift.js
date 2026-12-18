@@ -22,7 +22,7 @@ async function callGate(signal,params){
  const response=await fetch(gate,options)
  if(!response.ok)throw Error()
  const answer=await response.json()
- if(!params&&Number.isSafeInteger(answer.now)){gateKnown=true;directPIN=answer.pinVersion===2}
+ if(!params&&Number.isSafeInteger(answer.now)){gateKnown=true;directPIN=answer.pinVersion===3}
  return answer
 }
 const utf8=new TextEncoder()
@@ -102,12 +102,10 @@ async function connect815(){
  })
 }
 // Keep the existing remote gate protocol separate from the current gift encryption PIN.
-function gateCode(value){
- const day=Number(value.slice(0,2))
- if(!/^[0-9]{12}$/.test(value)||day<1||day>31)throw Error('date')
- if(directPIN)return value
- return String(day===1?31:day-1).padStart(2,'0')+value.slice(2)
+function mediaCode(pin){
+ return pin.slice(0,6)+String((Number(pin.slice(6))+990020)%1000000).padStart(6,'0')
 }
+function gateCode(pin){return directPIN?pin:mediaCode(pin)}
 async function enterGift(){
  const form=document.querySelector('form'),notice=document.querySelector('#notice')
  const button=form.querySelector('button')
@@ -137,8 +135,8 @@ async function enterGift(){
   const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(answer.key),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])
   const buf=await requestFile('./data/catalog')
   const files=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12),additionalData:new TextEncoder().encode('catalog-0')},key,buf.slice(12))))
-  const [html]=await Promise.all([load815(key,pin,notice),connect815()])
-  let summer=null;try{summer=await getSummer(html,pin)}catch{console.warn("Ошибка загрузки истории")}
+  const [html]=await Promise.all([load815(key,mediaCode(pin),notice),connect815()])
+  let summer=null;try{summer=await getSummer(html,mediaCode(pin))}catch{console.warn("Ошибка загрузки истории")}
   const until=performance.now()+86400000
   const respond=e=>{if(e.data==='request-key'&&e.source===navigator.serviceWorker.controller)e.ports[0].postMessage(performance.now()<until?{key,files}:null)}
   document.body.classList.add('leaving')
